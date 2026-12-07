@@ -2,10 +2,11 @@ import { LUMBER, SHEETS } from '../core/catalog';
 import type { ShedConfig } from '../core/config';
 import { wallFrames, type RoughOpening, type Wall } from '../core/gen/walls';
 import { corners, panelCorners, type Assembly, type Member, type Point, type Role, type Solid, type Vec3 } from '../core/member';
+import { UTILITY_NAMES } from '../core/gen/utilities';
 import type { Model } from '../core/model';
 import { capitalize, type Naming } from '../core/naming';
 import { formatInches } from '../core/units';
-import { depthOf, project, shapesOf, type Dimension, type Drawing, type Shape, type View } from './drawing';
+import { depthOf, project, shapesOf, type Dimension, type Drawing, type Shape, type Side, type View } from './drawing';
 import { cutLengthKey } from './piece';
 
 const UP: Vec3 = [0, 0, 1];
@@ -106,15 +107,29 @@ function runningLayout(view: View, members: readonly Member[], origin: Point): D
   return [{ kind: 'running', side: axis === 0 ? 'bottom' : 'left', tier: 1, origin: origin[axis], at }];
 }
 
-function foundationPlan({ config, model, marks }: Context): Drawing {
+// The drawing side that shows each wall, from its outward normal.
+const NORMALS: Record<Wall, Vec3> = { front: [0, -1, 0], back: [0, 1, 0], left: [-1, 0, 0], right: [1, 0, 0] };
+function sideOf(view: View, wall: Wall): Side {
+  const [right, up] = project({ ...view, origin: [0, 0, 0] }, NORMALS[wall]);
+  return Math.abs(right) > Math.abs(up) ? (right > 0 ? 'right' : 'left') : up > 0 ? 'top' : 'bottom';
+}
+
+function foundationPlan({ config, model, names, marks }: Context): Drawing {
   const view = planView(config);
   const members = model.members.filter((member) => member.assembly === 'foundation');
-  const solids = model.solids.filter((solid) => solid.layer === 'foundation');
+  const solids = model.solids.filter((solid) => solid.layer === 'foundation' || solid.layer === 'utilities');
   const outline = footprint(config, view);
   const box = boxOf(outline);
   const dims: Dimension[] = [];
   const { foundation } = config;
   const notes: string[] = [];
+  const tiers: Record<Side, number> = { bottom: 0, top: 0, left: 0, right: 0 };
+  // Running dimensions along each side, from its lower or left corner as drawn, one tier each.
+  const running = (side: Side, at: number[]) => {
+    const axis = side === 'bottom' || side === 'top' ? 0 : 1;
+    if (at.length > 0) dims.push({ kind: 'running', side, tier: ++tiers[side], origin: box.min[axis], at: distinct(at.sort((first, second) => first - second)) });
+  };
+  const along = (wall: Wall, point: Point) => (sideOf(view, wall) === 'bottom' || sideOf(view, wall) === 'top' ? point[0] : point[1]);
 
   if (foundation.type === 'slab') {
     const { slab } = foundation;
@@ -124,12 +139,24 @@ function foundationPlan({ config, model, marks }: Context): Drawing {
     notes.push(`${formatInches(slab.thickness)} slab${edge}.`);
     notes.push(
       `1/2" anchor bolts on each sill: ${formatInches(slab.anchorEndDistance)} from each end and at most ` +
-        `${formatInches(slab.anchorSpacing)} apart, none in doorways.`,
+        `${formatInches(slab.anchorSpacing)} apart, none in doorways. Two in each plate part.`,
     );
+    // Each bolt on the wall whose outside face is nearest.
+    const bolts = model.solids.flatMap(({ label, shape }) => (label.startsWith('Anchor bolt') && shape.kind === 'cylinder' ? [shape.base] : []));
+    const faces: Record<Wall, (point: Vec3) => number> = {
+      front: ([, y]) => y,
+      back: ([, y]) => config.width - y,
+      left: ([x]) => x,
+      right: ([x]) => config.length - x,
+    };
+    for (const wall of ['front', 'back', 'left', 'right'] as const) {
+      const own = bolts.filter((bolt) => (Object.keys(faces) as Wall[]).every((other) => faces[wall](bolt) <= faces[other](bolt)));
+      running(sideOf(view, wall), own.map((bolt) => along(wall, project(view, bolt))));
+    }
   } else {
     const lines = members.filter((member) => member.role === 'skid' || member.role === 'girder');
     const side = across(view, lines[0]);
-    const along = side === 0 ? 1 : 0;
+    const lengthwise = side === 0 ? 1 : 0;
     // The shed's own piers; lean-to piers stand outside the footprint.
     const piers = solids.flatMap((solid) =>
       solid.shape.kind === 'cylinder' && solid.material === 'concrete' && solid.id.startsWith('FD') ? [project(view, solid.shape.base)] : [],
@@ -141,11 +168,11 @@ function foundationPlan({ config, model, marks }: Context): Drawing {
             const { min, max } = extentOf(view, [member]);
             return (min[side] + max[side]) / 2;
           });
-    const sideOf = (axis: 0 | 1) => (axis === 0 ? 'bottom' : 'right');
-    dims.push({ kind: 'chain', side: sideOf(side), tier: 1, at: distinct([box.min[side], ...centers, box.max[side]]) });
+    const sideAt = (axis: 0 | 1) => (axis === 0 ? 'bottom' : 'right');
+    dims.push({ kind: 'chain', side: sideAt(side), tier: ++tiers[sideAt(side)], at: distinct([box.min[side], ...centers, box.max[side]]) });
     if (foundation.type === 'pier') {
       const { pier } = foundation;
-      dims.push({ kind: 'chain', side: sideOf(along), tier: 1, at: distinct([box.min[along], ...piers.map((center) => center[along]), box.max[along]]) });
+      dims.push({ kind: 'chain', side: sideAt(lengthwise), tier: ++tiers[sideAt(lengthwise)], at: distinct([box.min[lengthwise], ...piers.map((center) => center[lengthwise]), box.max[lengthwise]]) });
       notes.push(
         `${pier.diameter}" concrete piers, ${formatInches(pier.depth)} below grade and ${formatInches(pier.aboveGrade)} above, ` +
           `at most ${formatInches(pier.maxSpacing)} apart.`,
@@ -157,10 +184,43 @@ function foundationPlan({ config, model, marks }: Context): Drawing {
     }
     notes.push('Dimensions run to the centers of the lines and piers.');
   }
-  dims.push(...overall(box, 2));
+
+  // Utilities: a circle and label each, and its level run. A running dimension on each side gives
+  // the ones on its wall and the ones whose run leaves through its face. One in the floor also has
+  // its distance in from the wall.
+  const labels: Drawing['labels'] = [];
+  for (const wall of ['front', 'back', 'left', 'right'] as const) {
+    const shown = model.utilities.filter(({ utility, exit }) => utility.wall === wall || exit?.wall === wall);
+    running(sideOf(view, wall), shown.map(({ center }) => along(wall, project(view, [...center, 0]))));
+  }
+  for (const { label, utility, size, center, inWall, exit } of model.utilities) {
+    const at = project(view, [...center, 0]);
+    labels.push({ at: [at[0], at[1] + size / 2 + 4], text: label, room: 10 });
+    if (!inWall) {
+      const face: Record<Wall, Vec3> = { front: [center[0], 0, 0], back: [center[0], config.width, 0], left: [0, center[1], 0], right: [config.length, center[1], 0] };
+      dims.push({ kind: 'aligned', from: project(view, face[utility.wall]), to: at, offset: 12 });
+    }
+    const where = inWall ? 'in the wall cavity, through the bottom plate' : `${formatInches(utility.inset as number)} in from the wall`;
+    const route = exit ? `runs level out through the ${names.side(exit.wall)} face` : 'goes straight down';
+    notes.push(
+      `${label}: ${UTILITY_NAMES[utility.kind].toLowerCase()}${utility.name ? ` (${utility.name})` : ''}, ${formatInches(size)}, comes up ${where}; ` +
+        `${route}, ${formatInches(utility.depth)} below grade.`,
+    );
+  }
+  if (model.utilities.length > 0) {
+    notes.push('Utility positions run to their centers. The plumber and electrician set pipe and wire sizes, slope, depth, and routing.');
+  }
+  if (foundation.type === 'slab' || model.utilities.length > 0) {
+    notes.push('Running dimensions start at the lower or left corner, as drawn.');
+  }
+  dims.push(
+    { kind: 'chain', side: 'bottom', tier: tiers.bottom + 1, at: [box.min[0], box.max[0]], feet: true },
+    { kind: 'chain', side: 'right', tier: tiers.right + 1, at: [box.min[1], box.max[1]], feet: true },
+  );
   return makeDrawing('foundation', 'Foundation plan', {
     shapes: shapesOf(view, members, solids, marks),
     dims,
+    labels,
     outlines: [outline],
     // A ramp left out shows here too: a design without deck or ramp framing has no decks sheet.
     missing: missingIn(model, view, (assembly) => assembly === 'ramp'),
@@ -278,14 +338,24 @@ function wallElevation({ config, model, names, marks }: Context, wall: Wall): Dr
   const openings = model.openings
     .filter((opening) => opening.wall === wall && opening.bottom < top - NEAR)
     .sort((first, second) => first.left - second.left);
+  // Utilities that come up in this wall's cavity, from the floor up: the plan dimensions them.
+  const utilities = model.utilities.filter(({ utility, inWall }) => inWall && utility.wall === wall);
+  const stubs = model.solids.flatMap((solid) =>
+    solid.shape.kind === 'cylinder' && utilities.some(({ label }) => solid.id === `UT-${label}`)
+      ? [{ ...solid, shape: { ...solid.shape, base: [solid.shape.base[0], solid.shape.base[1], 0] as Vec3, height: solid.shape.base[2] + solid.shape.height } }]
+      : [],
+  );
   return makeDrawing(`wall-${wall}`, `${names.assembly(`wall.${wall}`).label}, from outside`, {
-    shapes: shapesOf(view, framing, [], marks, { context }),
+    shapes: shapesOf(view, framing, stubs, marks, { context }),
     dims: panelDims(view, framing, openings, { origin: plates.min[0], span: [plates.min[0], plates.max[0]], base: 0 }),
     labels: openingLabels(openings),
     missing: missingIn(model, view, (assembly) => assembly === `wall.${wall}`),
     notes: [
       `${config.walls.stud} studs at ${config.walls.oc}" o.c.`,
       'Layout and RO (rough opening) positions run from the left end of the bottom plate, viewed from outside.',
+      ...(utilities.length > 0
+        ? [`${utilities.map(({ label }) => label).join(', ')} ${utilities.length > 1 ? 'come' : 'comes'} up in this wall's cavity, through the bottom plate. Positions are on the foundation plan.`]
+        : []),
     ],
   });
 }

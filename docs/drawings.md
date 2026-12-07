@@ -255,6 +255,16 @@ piers show under the girders and posts.
 - The chains use only the shed's own piers: concrete cylinders whose id starts with `FD`. Lean-to
   piers stand outside the footprint.
 - A left-out ramp shows here too, because a design with no deck or ramp framing has no decks sheet.
+- On a slab, a running dimension on each side gives the anchor bolts of the wall it shows, each bolt
+  on the wall whose outside face is nearest.
+- Each utility (framing.md 4.6) is a filled circle with its label above it, and its level run as a
+  filled strip to the exit face. A running dimension on a side gives the utilities on that wall and
+  the runs that leave through its face. One in the floor also has an aligned dimension from its
+  wall's outside face. A note for each gives where it comes up, its exit face or straight down, and
+  its depth below grade; another says the trades size and route them.
+- Running dimensions start at the lower or left corner as drawn, one tier for each row, inside the
+  overall dimensions.
+- A wall elevation draws the utilities in its cavity, from the floor up, with a note.
 
 Change safely: `lines[0]` must exist. The config gives skid and girder counts a minimum of 2. Keep
 the `FD` id prefix, or change this filter with it.

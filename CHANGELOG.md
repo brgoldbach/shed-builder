@@ -3,6 +3,18 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- **Utilities through the foundation:** a new Utilities section places water, drain, power, and
+  low-voltage lines where they come up, in a wall cavity or in the floor. Each one turns and runs
+  level out through a foundation face, by default its own wall's, or goes straight down, at a depth
+  below grade that you set. The foundation plan draws each one with its label, run, position, and
+  depth. The 3D view shows them on a Utilities layer. Warnings say when one comes up through a stud,
+  floor framing, or a doorway, near an anchor bolt, or when its run passes through floor framing.
+- **Anchor bolt positions:** the slab foundation plan dimensions the anchor bolts along each wall.
+
 ## [1.2.1] - 2026-11-13
 
 ### Fixed
@@ -485,6 +497,7 @@ First release.
   next to `schemaVersion` 1.
 - **Setup:** `npm run setup` checks Node, installs, tests, and builds.
 
+[1.3.0]: https://github.com/brgoldbach/shed-builder/releases/tag/v1.3.0
 [1.2.1]: https://github.com/brgoldbach/shed-builder/releases/tag/v1.2.1
 [1.2.0]: https://github.com/brgoldbach/shed-builder/releases/tag/v1.2.0
 [1.1.0]: https://github.com/brgoldbach/shed-builder/releases/tag/v1.1.0

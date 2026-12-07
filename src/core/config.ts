@@ -46,6 +46,9 @@ export const RAMP_KINDS = ['ramp', 'stairs'] as const;
 export const MIN_RAMP_WIDTH = 12;
 // floor: from the shed floor at the wall. lean-to: from the outer edge of the lean-to's deck or slab.
 export const RAMP_STARTS = ['floor', 'lean-to'] as const;
+export const UTILITY_KINDS = ['water', 'drain', 'power', 'low-voltage'] as const;
+// The pipe or conduit that comes up, outside size, by kind.
+export const UTILITY_SIZES: Record<(typeof UTILITY_KINDS)[number], number> = { water: 1, drain: 2, power: 1, 'low-voltage': 1 };
 export const LEAN_TO_ROOFING = ['sheathing', 'metal'] as const;
 export const ATTACHMENTS = ['soffit', 'extension'] as const;
 export const PURLINS = ['1x4', '2x4'] as const;
@@ -309,8 +312,31 @@ const ramp = z
   })
   .refine((ramp) => ramp.along !== 'percent' || (ramp.at >= 0 && ramp.at <= 100), { message: '0% to 100%', path: ['at'] });
 export type Ramp = z.infer<typeof ramp>;
+
+// A utility line that comes up through the foundation and the floor: where it comes up, not how the
+// trades size or route it.
+const utility = z
+  .strictObject({
+    kind: z.enum(UTILITY_KINDS),
+    name: z.string().trim().default(''),
+    size: len(0.5, 4).optional(), // absent: by kind, `UTILITY_SIZES`
+    wall: z.enum(WALLS),
+    // As for an opening, to the utility's center.
+    along: z.enum(ALONG).default('percent'),
+    at: z.number().min(0, 'Min 0'),
+    // In from the wall's outside face to the center. wall: in the wall cavity.
+    inset: z.union([z.literal('wall'), len(0, 480)]).default('wall'),
+    // Where the line leaves the foundation. own: it turns and runs level out through the face of its
+    // own wall; a wall: through that wall's face; down: straight down.
+    exit: z.enum(['own', 'down', ...WALLS]).default('own'),
+    depth: len(0, 72).default(12), // grade to the level run's center, or to the end of a straight-down line
+  })
+  .refine((utility) => utility.along !== 'percent' || utility.at <= 100, { message: 'Max 100%', path: ['at'] });
+export type Utility = z.infer<typeof utility>;
 /** A ramp with every default. */
 export const newRamp = (): Ramp => ramp.parse({});
+/** A utility of `kind` with every default, at the middle of the front wall. */
+export const newUtility = (kind: Utility['kind']): Utility => utility.parse({ kind, wall: 'front', at: 50 });
 
 /** `roof.fasciaTop` applies: a plumb fascia on the main roof (tails not square cut), or a lean-to fascia. */
 export const usesFasciaTop = ({ roof, additions }: Pick<ShedConfig, 'roof' | 'additions'>) =>
@@ -403,6 +429,7 @@ export const shedSchema = z.strictObject({
   roof: roof.prefault({}),
   additions: z.array(addition).default([]),
   ramps: z.array(ramp).default([]),
+  utilities: z.array(utility).default([]),
   finishes: finishes.prefault({}),
   loads: loads.prefault({}),
   catalog: catalog.prefault({}),
