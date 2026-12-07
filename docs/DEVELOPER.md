@@ -87,6 +87,7 @@ ShedConfig ── buildModel ──▶ Model { members, solids, warnings, openin
 | `src/core/gen/additions.ts` | Lean-tos: ledger or roof extension, rafters, beam, posts, piers, slab, or deck. |
 | `src/core/gen/deck.ts` | Lean-to decks: `deckHeights`, `frameDeck` (ledger, joists, beam, rims, boards, and a deck's own skids or girders), and the facts the floor shares: `onShed`, `deckReach`, `continuedDecks`. |
 | `src/core/gen/supports.ts` | The skid or girder lines a floor stands on (`supportLines`), and the skid end cut (`skidOutline`). |
+| `src/core/gen/utilities.ts` | Utilities: where each water, drain, power, or low-voltage line comes up, as a stub-up solid, with clash warnings; `UtilityFacts` for the drawings. |
 | `src/core/gen/ramps.ts` | Ramps and stairs: `rampPlace` (its wall and edges, from its opening or its own position); the upper and lower levels, the shed floor, a lean-to deck or slab, or the foot `belowGrade` under grade; wood stringers and boards, or a concrete wedge as a panel solid; cut stair stringers and treads; `RampFacts` for the BOM. `withoutOpeningRow` removes an opening row and keeps each ramp in place. |
 | `src/core/gen/sheathing.ts` | Wall, roof, and floor sheets, cut around openings. |
 | `src/core/gen/finishes.ts` | 3D look only: siding, roofing, trim, doors, windows. It does not change framing, cut list, or BOM. |
@@ -108,7 +109,7 @@ ShedConfig ── buildModel ──▶ Model { members, solids, warnings, openin
 | `src/ui/ErrorBoundary.tsx` | The recovery page when a render throws: download, reload, or start a new design. `PanelBoundary` keeps a failed 3D view to its panel. |
 | `src/ui/DesignForm.tsx` | The settings form, one section component for each part of the config. |
 | `src/ui/fields.tsx` | Field components and the `Section`, `Group`, and `Card` folds. |
-| `src/ui/OpeningsEditor.tsx`, `AdditionsEditor.tsx`, `RampsEditor.tsx` | List editors for opening types, placements, lean-tos, and ramps and stairs. |
+| `src/ui/OpeningsEditor.tsx`, `AdditionsEditor.tsx`, `RampsEditor.tsx`, `UtilitiesEditor.tsx` | List editors for opening types, placements, lean-tos, ramps and stairs, and utilities. |
 | `src/ui/history.ts` | The undo history: `record`, `undo`, `redo`, 100 steps. |
 | `src/ui/pdf.ts` | The PDF plan set. Loaded only on demand, with jsPDF, svg2pdf.js, and qrcode-generator. |
 | `src/view3d/scene.ts` | `FramingScene`: meshes, finish textures, picking, camera fit. |
@@ -217,6 +218,7 @@ requires it. Before the first local run, `npx playwright install chromium`.
 | 3D failure | Without WebGL, the 3D panel says so and the cut list still works. A 3D chunk that does not load loads on Retry. |
 | Lists and keys | A rejected draft stays with its row after the row before it goes. Each checkbox has a name; arrow keys move along the tabs. A second door named like another type takes a number. |
 | Print | A portrait page keeps the cut list notes. |
+| Utilities | A drain added in the form shows on the foundation plan, with its note. |
 
 `tests/ui` and `tsconfig.node.json` (the Vite and Playwright configs) have Node's types. The root
 tsconfig leaves them out, so the app code cannot use Node globals by mistake.

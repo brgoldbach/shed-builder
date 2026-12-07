@@ -30,6 +30,10 @@ const STYLE = `
 .shape.steel { fill: #000000; }
 .shape.context { fill: none; stroke: #777777; stroke-dasharray: 4 3; }
 .wireframe .shape { fill: none; }
+.shape.water, .wireframe .shape.water { fill: #3b7dd8; }
+.shape.drain, .wireframe .shape.drain { fill: #3a3a38; }
+.shape.power, .wireframe .shape.power { fill: #d9822b; }
+.shape.low-voltage, .wireframe .shape.low-voltage { fill: #7f5fc8; }
 .cut-mark { fill: none; stroke: #000000; stroke-width: 0.75; }
 .outline { fill: none; stroke: #777777; stroke-dasharray: 6 4; }
 .missing { fill: none; stroke: #cc0000; stroke-width: 1.5; stroke-dasharray: 4 3; }

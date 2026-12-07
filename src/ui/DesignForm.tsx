@@ -71,6 +71,7 @@ import { formatInches, formatLength, formatMoney } from '../core/units';
 import { AdditionsEditor } from './AdditionsEditor';
 import { OpeningRowsEditor, OpeningTypesEditor } from './OpeningsEditor';
 import { RampsEditor } from './RampsEditor';
+import { UtilitiesEditor } from './UtilitiesEditor';
 import { DESIGN_HELP } from './help/design';
 
 type Foundation = ShedConfig['foundation'];
@@ -188,6 +189,9 @@ export function DesignForm({ value, onChange }: SectionProps<ShedConfig>) {
         leanToPiers={value.additions.some(({ floor }) => floor !== 'slab')}
         leanToSlab={value.additions.some(({ floor }) => floor === 'slab')}
       />
+      <Section title="Utilities" brief={count(value.utilities.length, 'line')}>
+        <UtilitiesEditor value={value} onChange={onChange} />
+      </Section>
       {value.foundation.type !== 'slab' && <FloorSection value={value.floor} onChange={set('floor')} />}
       <WallsSection value={value.walls} onChange={set('walls')} onSlab={value.foundation.type === 'slab'} gable={ridged(value.roof)} names={names} />
       <OpeningsSection value={value} onChange={onChange} />

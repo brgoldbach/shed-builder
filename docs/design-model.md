@@ -38,6 +38,7 @@ storage, or in a file or a link that the user holds.
 | `foundation`, `floor`, `walls`, `roof` | Framing settings. `foundation.type` selects the `skid`, `pier`, or `slab` object. See [framing.md](framing.md). |
 | `openingTypes`, `openings` | Reusable opening types, and placement rows that name a type (4). |
 | `additions`, `ramps` | Lean-tos, one per side, and ramps. See [additions-and-finishes.md](additions-and-finishes.md). |
+| `utilities` | Water, drain, power, and low-voltage lines where they come up. See [framing.md 4.6](framing.md#46-utilities). |
 | `finishes` | The 3D look only. |
 | `loads` | Loads for the span checks, psf ([outputs.md 8](outputs.md#8-span-checks)). |
 | `catalog` | Lumber and prices (5). |
@@ -92,6 +93,7 @@ step maps it (6.3).
 | `openings` | `type`, `wall`, `at` (one position or more) | Defaults |
 | `additions` | `side` | Defaults |
 | `ramps` | none | Defaults |
+| `utilities` | `kind`, `wall`, `at` | Defaults. `size` is optional: absent, it is by kind. |
 | `roof.loft.hatches` | `x`, `y`, `width`, `depth` | none |
 
 An opening type without `header` uses `walls.header`. A `flat` header is the wall stud.
@@ -104,6 +106,7 @@ Item-level refinements:
 |---|---|---|
 | `openings[]` | With `along: 'percent'`, each value of `at` is 100 or less. | `openings.N.at: Max 100%` |
 | `ramps[]` | With `along: 'percent'`, `at` is 0 to 100. | `ramps.N.at: 0% to 100%` |
+| `utilities[]` | With `along: 'percent'`, `at` is 100 or less. | `utilities.N.at: Max 100%` |
 
 With `along` set to `left` or `right`, `at` has no maximum, because the wall length comes from
 other fields. A position past the wall end is valid. `frameWalls` then leaves the opening out with
