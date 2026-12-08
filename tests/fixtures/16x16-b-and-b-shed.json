@@ -232,12 +232,6 @@
       "floor": "none"
     }
   ],
-  "utilities": [
-    { "kind": "drain", "name": "Sink drain", "wall": "back", "along": "left", "at": 88 },
-    { "kind": "water", "name": "Sink supply", "wall": "back", "along": "left", "at": 104 },
-    { "kind": "power", "wall": "right", "along": "left", "at": 88 },
-    { "kind": "low-voltage", "wall": "right", "along": "left", "at": 104 }
-  ],
   "loads": {
     "roof": 30,
     "roofDead": 10,

@@ -56,7 +56,6 @@ export interface Drawing {
 }
 
 const EPSILON = 1e-6;
-const UP: Vec3 = [0, 0, 1];
 
 const dot = (first: Vec3, second: Vec3) => first[0] * second[0] + first[1] * second[1] + first[2] * second[2];
 const cross = (first: Vec3, second: Vec3): Vec3 => [
@@ -85,14 +84,10 @@ function solidCorners(view: View, solid: Solid): Vec3[] {
     const { min, max } = shape;
     return [min[0], max[0]].flatMap((x) => [min[1], max[1]].flatMap((y) => [min[2], max[2]].map((z): Vec3 => [x, y, z])));
   }
-  // The outline seen from the side: along the axis, and across it square to the line of sight.
+  // The axis is vertical, and `right` is level in every view that sees the cylinder from the side.
   const { base, radius, height } = shape;
-  const axis = shape.axis ?? UP;
-  const square = cross(axis, view.forward);
-  const length = Math.hypot(...square);
-  const side: Vec3 = length < EPSILON ? view.right : [square[0] / length, square[1] / length, square[2] / length];
-  return [0, height].flatMap((run) =>
-    [-radius, radius].map((offset): Vec3 => [0, 1, 2].map((index) => base[index] + axis[index] * run + side[index] * offset) as unknown as Vec3),
+  return [0, height].flatMap((rise) =>
+    [-radius, radius].map((side): Vec3 => [base[0] + view.right[0] * side, base[1] + view.right[1] * side, base[2] + rise]),
   );
 }
 
@@ -113,6 +108,7 @@ export function shapesOf(
   marks: ReadonlyMap<string, string>,
   { context = [], section = false }: { context?: readonly Member[]; section?: boolean } = {},
 ): Shape[] {
+  const plan = Math.abs(view.forward[2]) > 1 - EPSILON;
   const memberShape = (member: Member, kind: 'member' | 'context') => {
     const points3 = corners(member);
     const projected = points3.map((point) => project(view, point));
@@ -140,8 +136,7 @@ export function shapesOf(
     const projected = points3.map((point) => project(view, point));
     const facing = part.kind === 'panel' && Math.abs(dot(cross(part.u, part.v), view.forward)) > 1 - EPSILON;
     const outline: Outline =
-      // A cylinder seen along its axis is a circle.
-      part.kind === 'cylinder' && Math.abs(dot(part.axis ?? UP, view.forward)) > 1 - EPSILON
+      part.kind === 'cylinder' && plan
         ? { kind: 'circle', center: project(view, part.base), radius: part.radius }
         : { kind: 'polygon', points: facing ? projected.slice(0, part.outline.length) : hull(projected) };
     const shape: Shape = { outline, kind: solid.material, title: solid.label };

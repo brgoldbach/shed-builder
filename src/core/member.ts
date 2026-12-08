@@ -6,7 +6,6 @@ export type Point = readonly [number, number];
 // In build order, as the 3D view's toggles show them.
 export const LAYERS = {
   foundation: 'Foundation',
-  utilities: 'Utilities',
   floor: 'Floor',
   walls: 'Walls',
   gables: 'Gable ends',
@@ -117,9 +116,8 @@ export interface Solid {
   id: string;
   label: string;
   layer: Layer;
-  material: 'concrete' | 'sheet' | 'steel' | 'water' | 'drain' | 'power' | 'low-voltage';
-  // A cylinder runs `height` from the center of its `base` end along `axis`, a unit vector: up when absent.
-  shape: { kind: 'box'; min: Vec3; max: Vec3 } | { kind: 'cylinder'; base: Vec3; radius: number; height: number; axis?: Vec3 } | Panel;
+  material: 'concrete' | 'sheet' | 'steel';
+  shape: { kind: 'box'; min: Vec3; max: Vec3 } | { kind: 'cylinder'; base: Vec3; radius: number; height: number } | Panel;
   sheet?: SheetKey; // the stock sheet a panel is cut from
 }
 

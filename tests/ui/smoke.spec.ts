@@ -130,13 +130,3 @@ test('a new door named like another type takes a number, not a refusal', async (
   const titles = await page.locator('.card > summary .title').allInnerTexts();
   expect(titles.filter((title) => title.startsWith('door 36'))).toEqual(['door 36', 'door 36 2']);
 });
-
-test('a utility added in the form shows on the foundation plan', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('summary', { hasText: 'Utilities' }).first().click();
-  await page.getByRole('button', { name: '+ Drain out' }).click();
-  await page.getByRole('tab', { name: 'Framing', exact: true }).click();
-  const plan = page.locator('figure', { hasText: 'Foundation plan' }).first();
-  await expect(plan).toContainText('D1');
-  await expect(plan).toContainText('D1: drain out, 2", comes up in the wall cavity, through the bottom plate; runs level out through the front face, 12" below grade.');
-});

@@ -21,6 +21,11 @@ describe('parseConfig', () => {
     }
   });
 
+  it('loads a 1.3.0 file with utilities, which the design no longer has', () => {
+    const result = parseConfig({ schemaVersion: 1, utilities: [{ kind: 'water', wall: 'front', at: 50 }] });
+    expect(result.ok && 'utilities' in result.config).toBe(false);
+  });
+
   it('keeps the wall height of a file saved without a stud height', () => {
     const result = parseConfig({ schemaVersion: 1, wallHeight: 109.125 });
     expect(result.ok && [result.config.studHeight, result.config.wallHeight]).toEqual(['custom', 109.125]);

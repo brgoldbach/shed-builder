@@ -5,7 +5,6 @@ import { frameFloor } from './gen/floor';
 import { frameRamps, type RampFacts } from './gen/ramps';
 import { frameRoof, type RoofPlane } from './gen/roof';
 import { frameSheathing } from './gen/sheathing';
-import { frameUtilities, type UtilityFacts } from './gen/utilities';
 import { frameWalls, type RoughOpening } from './gen/walls';
 import type { Member, Solid, Warning } from './member';
 
@@ -18,7 +17,6 @@ export interface Model {
   rafterSpans: { member: string; span: number }[]; // the main roof's rafters
   leanTos: LeanTo[];
   ramps: RampFacts[]; // one for each ramp or stairs built
-  utilities: UtilityFacts[]; // one for each utility, in config order
 }
 
 /** Every framing member and non-lumber part of the design, and the problems found while framing it. */
@@ -35,7 +33,6 @@ export function buildModel(config: ShedConfig): Model {
   const members = [...shed, ...additions.members, ...ramps.members];
   const openings = [...walls.openings, ...roof.openings];
   const planes = [...roof.planes, ...additions.planes];
-  const utilities = frameUtilities(config, [...floor.members, ...walls.members], [...floor.solids, ...walls.solids], walls.openings);
   return {
     members,
     solids: [
@@ -45,14 +42,12 @@ export function buildModel(config: ShedConfig): Model {
       ...additions.solids,
       ...ramps.solids,
       ...frameSheathing(config, members, openings, planes, roof.deck),
-      ...utilities.solids,
     ],
-    warnings: [...walls.warnings, ...roof.warnings, ...additions.warnings, ...ramps.warnings, ...utilities.warnings],
+    warnings: [...walls.warnings, ...roof.warnings, ...additions.warnings, ...ramps.warnings],
     openings,
     planes,
     rafterSpans: roof.rafterSpans,
     leanTos: additions.leanTos,
     ramps: ramps.facts,
-    utilities: utilities.facts,
   };
 }
