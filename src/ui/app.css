@@ -838,27 +838,6 @@ button {
   fill: transparent;
 }
 
-/* Utilities stay filled on the wireframe foundation plan. */
-.drawing .shape.water,
-.drawing .wireframe .shape.water {
-  fill: #3b7dd8;
-}
-
-.drawing .shape.drain,
-.drawing .wireframe .shape.drain {
-  fill: #3a3a38;
-}
-
-.drawing .shape.power,
-.drawing .wireframe .shape.power {
-  fill: #d9822b;
-}
-
-.drawing .shape.low-voltage,
-.drawing .wireframe .shape.low-voltage {
-  fill: #7f5fc8;
-}
-
 .drawing .shape.context {
   fill: none;
   stroke: var(--muted);

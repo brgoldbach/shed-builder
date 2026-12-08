@@ -38,7 +38,6 @@ storage, or in a file or a link that the user holds.
 | `foundation`, `floor`, `walls`, `roof` | Framing settings. `foundation.type` selects the `skid`, `pier`, or `slab` object. See [framing.md](framing.md). |
 | `openingTypes`, `openings` | Reusable opening types, and placement rows that name a type (4). |
 | `additions`, `ramps` | Lean-tos, one per side, and ramps. See [additions-and-finishes.md](additions-and-finishes.md). |
-| `utilities` | Water, drain, power, and low-voltage lines where they come up. See [framing.md 4.6](framing.md#46-utilities). |
 | `finishes` | The 3D look only. |
 | `loads` | Loads for the span checks, psf ([outputs.md 8](outputs.md#8-span-checks)). |
 | `catalog` | Lumber and prices (5). |
@@ -93,7 +92,6 @@ step maps it (6.3).
 | `openings` | `type`, `wall`, `at` (one position or more) | Defaults |
 | `additions` | `side` | Defaults |
 | `ramps` | none | Defaults |
-| `utilities` | `kind`, `wall`, `at` | Defaults. `size` is optional: absent, it is by kind. |
 | `roof.loft.hatches` | `x`, `y`, `width`, `depth` | none |
 
 An opening type without `header` uses `walls.header`. A `flat` header is the wall stud.
@@ -106,7 +104,6 @@ Item-level refinements:
 |---|---|---|
 | `openings[]` | With `along: 'percent'`, each value of `at` is 100 or less. | `openings.N.at: Max 100%` |
 | `ramps[]` | With `along: 'percent'`, `at` is 0 to 100. | `ramps.N.at: 0% to 100%` |
-| `utilities[]` | With `along: 'percent'`, `at` is 100 or less. | `utilities.N.at: Max 100%` |
 
 With `along` set to `left` or `right`, `at` has no maximum, because the wall length comes from
 other fields. A position past the wall end is valid. `frameWalls` then leaves the opening out with
@@ -143,6 +140,7 @@ wall top. `custom` sets the wall top to `wallHeight`, and the stud is shorter by
 | `wallHeight` has an effect only with `custom`. Prune resets it otherwise, so a compact file holds it only with `custom`. | `studLengths`, `pruneConfig` |
 | A file with `wallHeight` and no `studHeight` loads as `custom`. Files saved before stud heights existed had only `wallHeight`. | `keepWallHeight` (6.1) |
 | A 1.1.0 file with `roof.loft.gableEnds` loads without it: every closed loft end is platform framed. | `dropGableEnds` (6.1) |
+| A 1.3.0 file with `utilities` loads without them. | `dropUtilities` (6.1) |
 | Because of `keepWallHeight`, a compact file must hold `studHeight` whenever it holds `wallHeight`. | `restore` in `compactDesign` (8.3) |
 
 ### 1.7 Change the config safely
@@ -369,7 +367,8 @@ and the check in `compactDesign`. The steps run in this order:
    `studHeight: 'custom'`. Each upgrade step goes here.
 4. `dropGableEnds`: drop `roof.loft.gableEnds`, which 1.1.0 saved. Every closed loft end is now
    platform framed.
-5. `shedSchema.safeParse`. A failure gives one `<path>: <message>` string for each issue, or
+5. `dropUtilities`: drop `utilities`, which 1.3.0 saved. The design no longer has them.
+6. `shedSchema.safeParse`. A failure gives one `<path>: <message>` string for each issue, or
    `file: <message>` for the root.
 
 Steps 2 and 3 accept any value and return a non-object as it is.

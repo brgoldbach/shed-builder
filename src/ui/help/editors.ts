@@ -227,45 +227,4 @@ export const EDITOR_HELP = {
   'ramps.oc': {
     about: 'Stringer spacing, center to center.',
   },
-  'utilities.kind': {
-    about: 'What the line carries. It sets the label on the foundation plan: W, D, P, or LV.',
-  },
-  'utilities.name': {
-    about: 'Optional. A name for the note on the foundation plan, such as "Sink drain".',
-  },
-  'utilities.size': {
-    about: "The pipe or conduit's outside size where it comes up. The plumber or electrician sets the real size.",
-  },
-  'utilities.wall': {
-    about: 'The wall it comes up at, or the wall its distance in from is measured from.',
-  },
-  'utilities.along': {
-    about: 'What the position measures from.',
-  },
-  'utilities.at:percent': {
-    about: 'Its center, as a percent of the wall length from the left corner, viewed from outside.',
-  },
-  'utilities.at:corner': {
-    about: "From the wall's outside corner, viewed from outside, to its center.",
-  },
-  'utilities.place': {
-    about: 'Where it comes up.',
-    options: {
-      wall: "In the wall cavity, through the bottom plate: centered in the wall's depth, or on a framed floor in the part inside the rim joist.",
-      floor: "In the floor, a set distance in from the wall's outside face.",
-    },
-  },
-  'utilities.inset': {
-    about: "From the wall's outside face to its center.",
-  },
-  'utilities.exit': {
-    about: 'Where the line leaves the foundation. Most lines turn under the floor and run level out through the face of the foundation.',
-    options: {
-      own: "It runs level out through the face of the wall it comes up at.",
-      down: 'It goes straight down, for a line that comes from below, such as a sewer stub already in the ground.',
-    },
-  },
-  'utilities.depth': {
-    about: 'From grade down to the center of the level run, or to the end of a line that goes straight down. The trades set the real depth.',
-  },
 } as const satisfies Record<string, Help>;

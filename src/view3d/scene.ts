@@ -239,11 +239,6 @@ export class FramingScene {
     concrete: new MeshStandardMaterial({ color: 0x9b9a95, roughness: 0.95 }),
     sheet: new MeshStandardMaterial({ color: 0xd8b27a, roughness: 0.9, transparent: true, opacity: 0.6 }),
     steel: new MeshStandardMaterial({ color: 0x5a5f66, roughness: 0.4, metalness: 0.6 }),
-    // Utilities, by kind: colors to tell them apart, not the trades' pipe colors.
-    water: new MeshStandardMaterial({ color: 0x3b7dd8, roughness: 0.5 }),
-    drain: new MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.6 }),
-    power: new MeshStandardMaterial({ color: 0xd9822b, roughness: 0.5 }),
-    'low-voltage': new MeshStandardMaterial({ color: 0x7f5fc8, roughness: 0.5 }),
     edges: new LineBasicMaterial({ color: 0x3b2f22, transparent: true, opacity: 0.5 }),
     // Drawn over everything, so a left-out part shows through the framing and finishes.
     missing: new LineBasicMaterial({ color: 0xd0302a, depthTest: false }),
@@ -469,12 +464,10 @@ export class FramingScene {
     const { shape } = solid;
     if (shape.kind === 'panel') return this.panelMesh(shape, this.materials[solid.material]);
     if (shape.kind === 'cylinder') {
-      // Three.js cylinders stand along y; turn y to the axis.
-      const [x, y, z] = shape.axis ?? [0, 0, 1];
-      const mesh = new Mesh(new CylinderGeometry(shape.radius, shape.radius, shape.height, 24), this.materials[solid.material]);
-      mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(x, y, z));
-      const half = shape.height / 2;
-      mesh.position.set(shape.base[0] + x * half, shape.base[1] + y * half, shape.base[2] + z * half);
+      // Three.js cylinders stand along y; turn the axis to z.
+      const geometry = new CylinderGeometry(shape.radius, shape.radius, shape.height, 24).rotateX(Math.PI / 2);
+      const mesh = new Mesh(geometry, this.materials[solid.material]);
+      mesh.position.set(shape.base[0], shape.base[1], shape.base[2] + shape.height / 2);
       return mesh;
     }
     return this.boxMesh(shape, this.materials[solid.material]);

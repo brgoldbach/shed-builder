@@ -3,6 +3,13 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Removed
+
+- **Utilities through the foundation**, and the slab plan's anchor bolt dimensions that came with
+  them. Files saved by 1.3.0 still load, without their utilities.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

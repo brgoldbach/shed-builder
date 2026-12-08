@@ -173,7 +173,6 @@ the slopes' lines. The schema keeps it convex: a gambrel's lower slope must be t
 | 4 | `frameAdditions` | config, the roof's `soffit` and `eave`, the floor, wall, and roof members |
 | 5 | `frameRamps` | config, the floor, wall, and roof members, for grade |
 | 6 | `frameSheathing` | all members, all ROs, all roof planes, the loft deck |
-| 7 | `frameUtilities` | config, the floor and wall members and solids, the wall ROs (4.6) |
 
 Steps 1 to 3 read only the config. They share geometry through pure functions of `walls.ts`, such
 as `wallTops` and `splitPlate`, not through each other's outputs.
@@ -239,42 +238,6 @@ with the shed members.
   bear on the run.
 - `supportLines` divides by `count − 1`. The schema keeps `skid.count` and `pier.girderCount` at 2
   or more.
-
-### 4.6 Utilities
-
-`frameUtilities` (`gen/utilities.ts`) places each item of `utilities`: a water, drain, power, or
-low-voltage line where it comes up through the floor, and how it leaves the foundation. It shows
-where, for the foundation pour. It does not size the line or set its real depth; the plumber and
-electrician do.
-
-| Field | Meaning |
-|---|---|
-| `wall`, `along`, `at` | As an opening: the position along the wall from its left corner, viewed from outside, to the center. |
-| `inset` | From the wall's outside face to the center. `wall`: in the wall cavity, centered in the wall depth on a slab, or in the part inside the rim joist on a framed floor. |
-| `size` | The outside size that comes up. Absent: 1 in, or 2 in for a drain (`UTILITY_SIZES`). |
-| `exit` | How it leaves the foundation. `own` (default): it turns and runs level out through the face of its own wall. A wall: through that wall's face. `down`: straight down. |
-| `depth` | Grade to the level run's center, or to the end of a line that goes straight down. Default 12 in. |
-
-Each is a stub-up, a cylinder solid on layer `utilities` from the run to 12 in above the floor, and
-a level run, a box of the pipe's size from the stub-up to 6 in past the exit face. The labels are W,
-D, P, or LV, numbered by kind (`utilityLabel`, `UtilityFacts`). Warnings, with the utility still
-built:
-
-| Check | Warning |
-|---|---|
-| Its circle meets a stud, king, jack, or other standing member of its wall, or a floor joist, rim, skid, or girder | It comes up through R. Move it. |
-| In a wall cavity, within 1 in of an anchor bolt | It comes up within 1" of an anchor bolt. Move it. |
-| In a wall cavity, in a doorway, where the plate is cut out | It comes up in the N doorway, where the plate is cut out. Move it. |
-| Its center is outside the footprint | It comes up outside the building. Move it inside. |
-| Two circles overlap | It overlaps utility L. Move one of them. |
-| The level run's box meets a floor or foundation member, such as a rim joist or skid | Its level run passes through R. Set it deeper, or route it another way. |
-
-Decision: most lines turn under the floor and leave through the side of the foundation, so `own` is
-the default. On a slab the run passes under the slab and through the thickened edge; the note gives
-the depth for its sleeve.
-
-Decision: an eave wall on skids stands over an outer skid, so a line into its cavity warns. The
-trades then drill the skid or route the line beside it.
 
 ## 5. Walls
 
